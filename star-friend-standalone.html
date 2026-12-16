@@ -1,0 +1,44 @@
+<!doctype html><meta charset=utf-8><title>Star Friend</title><meta name="claude:search" content="A cute interactive Ghibli-style pixel art widget: a sleepy golden star on a cloud pillow under a twilight sky with a crescent moon and pine hills. Poke it to wake it up and get a sweet wish or message."><body><script>document.head.insertAdjacentHTML('beforeend','<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel=stylesheet><style>:root{--t:#6b5a86;--p:#fff7fb}@media(prefers-color-scheme:dark){:root{--t:#f1e7ff;--p:#4a3d63}}html,body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:transparent;font:700 17px Gaegu,"Comic Sans MS",cursive;color:var(--t);text-align:center}canvas{width:256px;height:256px;border-radius:22px;image-rendering:pixelated;cursor:pointer;box-shadow:0 6px 18px #7a5fa044}#m{background:var(--p);border-radius:14px;padding:5px 14px;max-width:236px;min-height:22px;line-height:1.15;box-shadow:0 2px 8px #7a5fa022}</style>');
+document.body.insertAdjacentHTML('afterbegin','<canvas id=c width=128 height=128></canvas><div id=m></div>');
+let x;const c=document.getElementById('c'),m=document.getElementById('m');x=c.getContext('2d');
+const R=(k,a,b,w=1,h=1)=>{x.fillStyle=k;x.fillRect(Math.round(a),Math.round(b),w,h)};
+const E=(k,cx,cy,rx,ry)=>{rx=Math.round(rx);ry=Math.round(ry);x.fillStyle=k;for(let j=-ry;j<=ry;j++)for(let i=-rx;i<=rx;i++)if(i*i/(rx*rx+.5)+j*j/(ry*ry+.5)<=1)x.fillRect(Math.round(cx+i),Math.round(cy+j),1,1)};
+const EO=(k,o,cx,cy,rx,ry)=>{E(o,cx,cy,rx+1,ry+1);E(k,cx,cy,rx,ry)};
+const S=(mp,p,a,b)=>mp.forEach((r,j)=>[...r].forEach((h,i)=>p[h]&&R(p[h],a+i,b+j)));
+const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function sky(st){const n=st.length-1;for(let y=0;y<128;y++){const t=y/127*n,k=Math.min(n-1,t|0),f=t-k;for(let i=0;i<128;i++)R(f>B4[(y&3)*4+(i&3)]/16?st[k+1]:st[k],i,y)}}
+const hill=(k,base,amp,fr,ph)=>{for(let i=0;i<128;i++){const y=base+Math.sin(i*fr+ph)*amp;R(k,i,y,1,128-y)}};
+const cloud=(cx,cy,s=1)=>{const L=[[0,0,10,5],[-9,2,7,4],[9,2,8,4],[3,-3,7,4]];L.forEach(([a,b,w,h])=>E('#dcd3f2',cx+a*s,cy+b*s+1,w*s,h*s));L.forEach(([a,b,w,h])=>E('#fff',cx+a*s,cy+b*s,w*s,h*s))};
+const layer=fn=>{const o=x,v=document.createElement('canvas');v.width=v.height=128;x=v.getContext('2d');fn();x=o;return v};
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},D=()=>new Date().toDateString();
+const PS=[],P=o=>PS.push(Object.assign({x:0,y:0,vx:0,vy:0,l:40,s:1,g:0,k:'#fff'},o));
+const pstep=()=>{for(let i=PS.length;i--;){const p=PS[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;if(--p.l<=0){PS.splice(i,1);continue}x.globalAlpha=Math.min(1,p.l/15);R(p.k,p.x,p.y,p.s,p.s);if(p.sp){R(p.k,p.x-1,p.y,3,1);R(p.k,p.x,p.y-1,1,3)}}x.globalAlpha=1};
+const burst=(cx,cy,n,ks)=>{for(let i=0;i<n;i++)P({x:cx,y:cy,vx:(Math.random()-.5)*3,vy:-Math.random()*2-.3,g:.07,l:36,sp:i%2,k:ks[i%ks.length]})};
+const glow=(cx,cy,r,k)=>{x.globalAlpha=.1;for(let i=r;i>0;i-=2)E(k,cx,cy,i,i);x.globalAlpha=1};
+const loop=fn=>{let f=0;setInterval(()=>{f++;x.clearRect(0,0,128,128);fn(f)},40)};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+</script><script>
+const MS=["I wish you a day full of tiny good things ✦","wish granted: you get to rest a little today ♡","I wished on myself and you showed up. best wish ever","may your tea be warm and your inbox be quiet ☕","I wish you soft mornings and sweeter evenings ✧","a wish for you: be as kind to yourself as you are to others","tonight the sky is wishing you sweet dreams ☾","I saved a sparkle just for you ✦","you shine brighter than you think, you know ♡","wish for today: one thing that makes you smile","may all your little plans bloom ✿","I wish you cozy blankets and good news","you don't have to shine all the time. naps count too","whatever you're hoping for, I'm hoping with you ♡","a tiny star says: you are doing wonderfully ✧","I wish the world feels a little softer today","make a wish… I'll keep it safe ✦","may something lovely surprise you today ♡","you are someone's favorite person. truly.","wishing you snacks, sunshine, and a clear mind ✿"];
+let deck=[];const next=()=>{if(!deck.length)deck=MS.map((t,i)=>[Math.random(),t]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);return deck.pop()};
+const bg=layer(()=>{sky(['#1b1f5e','#383490','#7650a6','#cf79b2','#ffb8a2']);
+[[26,34,30,10,'rgba(255,150,220,.1)'],[88,52,34,9,'rgba(130,200,255,.09)'],[60,24,28,7,'rgba(200,150,255,.1)'],[104,40,20,6,'rgba(255,170,230,.1)']].forEach(([a,b,w,h,k])=>{E(k,a,b,w,h);E(k,a+4,b-2,w*.7,h*.7)});
+for(let r=24;r>9;r-=3)E('rgba(255,243,196,.06)',100,22,r,r);
+for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++)if(i*i+j*j<=81&&(i+4)*(i+4)+(j+2)*(j+2)>64)R(j<-3?'#fff7d1':'#ffe9a0',100+i,22+j);
+hill('#3a3f86',88,5,.05,1);hill('#2c3b70',93,4,.06,2);hill('#1f2c57',102,3,.09,5);
+[[44,94],[52,97],[110,97],[118,94],[100,100]].forEach(([px,py])=>{for(let i=0;i<9;i++)R('#17234a',px-((i/2)|0),py-9+i,1+((i/2)|0)*2,1);R('#17234a',px,py,1,2)});
+R('#241b45',14,93,20,9);for(let i=0;i<8;i++)R('#34265a',12+i,92-i,22-2*i,1);R('#ffe27a',20,96,4,4);E('rgba(255,226,122,.2)',22,98,9,9)});
+const sp=(cx,cy,Rr,rr,k)=>{x.fillStyle=k;for(let j=-Rr-1;j<=Rr+1;j++)for(let i=-Rr-1;i<=Rr+1;i++){const a=Math.atan2(j,i)+Math.PI/2;if(Math.hypot(i,j)<=rr+(Rr-rr)*Math.pow(Math.abs(Math.cos(2.5*a)),2.2))x.fillRect(Math.round(cx+i),Math.round(cy+j),1,1)}};
+const z=(a,b)=>{R('#c9b8f5',a,b,4,1);R('#c9b8f5',a+3,b+1);R('#c9b8f5',a+2,b+2);R('#c9b8f5',a+1,b+3);R('#c9b8f5',a,b+4,4,1)};
+let aw=0,f0=-99,t0=0;const say=t=>m.textContent=t;
+c.onclick=()=>{aw=170;f0=lastf;burst(64,56,12,['#ff9ebb','#ffe27a','#9fd0ff','#c9a7ff']);say(next())};
+let lastf=0;
+loop(f=>{lastf=f;x.drawImage(bg,0,0);for(let i=0;i<26;i++){const px=(i*47+5)%128,py=(i*23)%66;if(Math.hypot(px-100,py-22)<16)continue;const t=Math.sin(f/9+i*2),k=['#fff7d6','#cfe6ff','#ffe3f1'][i%3];if(i%5==0){x.globalAlpha=.55+.45*t;R(k,px-1,py,3);R(k,px,py-1,1,3);x.globalAlpha=1}else R(k,px,py,t>.6?2:1,1)}x.globalAlpha=.25;E('#ffc7e6',(f*.08)%190-30,42,22,3);E('#ffc7e6',(f*.08)%190-20,44,16,2);x.globalAlpha=1;
+if(f%12==0)P({x:Math.random()*128,y:80+Math.random()*20,vx:(Math.random()-.5)*.3,vy:-.15,l:100,sp:1,k:'#eaff9a'});
+E('#c9bdf0',64,104,28,6);E('#ece6fa',64,102,28,6);E('#fff',58,100,18,3);
+if(aw>0)aw--;const k=f-f0,a=aw>0,oy=a?-Math.abs(Math.sin(k/4))*(k<20?8:0)+Math.sin(f/5):Math.sin(f/14)*1.5,cs=1;
+x.save();x.translate(64,76+oy);x.scale(cs,1);sp(0,0,25,16,'#d98b1f');sp(1,2,24,15,'#f5b73d');sp(0,0,24,15,'#ffd95a');sp(-3,-4,15,9,'#fff0a0');
+R('#ff9fb8',-14,7,5,3);R('#ff9fb8',9,7,5,3);
+if(a){R('#3a2a55',-9,-1,3,6);R('#3a2a55',6,-1,3,6);R('#fff',-9,-1);R('#fff',6,-1);R('#fff',-8,3);R('#fff',7,3);R('#3a2a55',-2,9,5,1);R('#3a2a55',-3,8);R('#3a2a55',3,8)}
+else{R('#3a2a55',-10,2,5,1);R('#3a2a55',5,2,5,1);R('#3a2a55',-9,3);R('#3a2a55',8,3);R('#3a2a55',-1,9,2,1)}
+x.restore();if(!a)z(88,36-(f%60)/6);if(aw==1)say('poke me for a wish ✦');pstep()});say('poke me for a wish ✦');
+</script>
